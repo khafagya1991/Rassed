@@ -1,0 +1,42 @@
+
+networks:
+  rassed-net:
+    driver: bridge
+
+services:
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    networks:
+      - rassed-net
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"     
+      - "15672:15672" 
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    networks:
+      - rassed-net
+  mqtt-broker:
+    image: ahmednagy1991/mqtt-broker-service
+    ports:
+      - "1884:1884"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    command: ["rabbitmq", "1884", "guest", "guest", "admin", "admin"]  
+    networks:
+      - rassed-net
+  logging-service:
+    image: ahmednagy1991/logging-service
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - DB_Connection=mongodb://mongodb:27017/logging_db
+      - MQTT_Broker=amqp://rabbitmq
+      - PORT=3000
+    networks:
+      - rassed-net    
